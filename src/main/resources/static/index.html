@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RoomDesk</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; }
+    table { border-collapse: collapse; width: 100%; margin-bottom: 1.5rem; }
+    th, td { border-bottom: 1px solid #ccc; padding: .4rem; text-align: left; }
+    form { display: grid; gap: .5rem; max-width: 24rem; }
+    #message { min-height: 1.5rem; }
+    .error { color: #b00020; }
+  </style>
+</head>
+<body>
+  <h1>RoomDesk</h1>
+  <h2>Rooms</h2>
+  <table id="rooms"><thead><tr><th>Name</th><th>Capacity</th></tr></thead><tbody></tbody></table>
+  <h2>Reservations</h2>
+  <table id="reservations"><thead><tr><th>Room</th><th>Person</th><th>Start</th><th>End</th></tr></thead><tbody></tbody></table>
+  <h2>New reservation</h2>
+  <form id="form">
+    <select name="roomId" id="roomSelect" required></select>
+    <input name="person" placeholder="Person" required>
+    <input name="start" type="datetime-local" required>
+    <input name="end" type="datetime-local" required>
+    <button type="submit">Reserve</button>
+  </form>
+  <p id="message"></p>
+  <script>
+    let rooms = [];
+    const cell = (text) => { const td = document.createElement('td'); td.textContent = text; return td; };
+    const fill = (id, rows) => {
+      const body = document.querySelector('#' + id + ' tbody');
+      body.replaceChildren(...rows.map((cells) => { const tr = document.createElement('tr'); tr.append(...cells.map(cell)); return tr; }));
+    };
+    const roomName = (id) => (rooms.find((r) => r.id === id) || {}).name || id;
+
+    async function loadRooms() {
+      rooms = await (await fetch('/api/rooms')).json();
+      fill('rooms', rooms.map((r) => [r.name, r.capacity]));
+      document.getElementById('roomSelect').replaceChildren(...rooms.map((r) => new Option(r.name, r.id)));
+    }
+
+    async function loadReservations() {
+      const list = await (await fetch('/api/reservations')).json();
+      fill('reservations', list.map((r) => [roomName(r.roomId), r.person, r.start, r.end]));
+    }
+
+    document.getElementById('form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const data = Object.fromEntries(new FormData(event.target));
+      const response = await fetch('/api/reservations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...data, roomId: Number(data.roomId) }),
+      });
+      const message = document.getElementById('message');
+      message.className = response.ok ? '' : 'error';
+      message.textContent = response.ok ? 'Reserved.' : ((await response.json()).error || 'Request failed');
+      if (response.ok) await loadReservations();
+    });
+
+    loadRooms().then(loadReservations);
+  </script>
+</body>
+</html>
