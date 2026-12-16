@@ -10,6 +10,8 @@ import java.time.LocalDateTime;
 @Entity
 public class Reservation {
 
+    public static final int MAX_COMMENT_LENGTH = 200;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -20,14 +22,22 @@ public class Reservation {
     @Column(name = "end_time")
     private LocalDateTime end;
 
+    @Column(length = MAX_COMMENT_LENGTH)
+    private String comment;
+
     protected Reservation() {
     }
 
     public Reservation(Long roomId, String person, LocalDateTime start, LocalDateTime end) {
+        this(roomId, person, start, end, null);
+    }
+
+    public Reservation(Long roomId, String person, LocalDateTime start, LocalDateTime end, String comment) {
         this.roomId = roomId;
         this.person = person;
         this.start = start;
         this.end = end;
+        this.comment = comment;
     }
 
     public Long getId() {
@@ -48,5 +58,9 @@ public class Reservation {
 
     public LocalDateTime getEnd() {
         return end;
+    }
+
+    public String getComment() {
+        return comment;
     }
 }

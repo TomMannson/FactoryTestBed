@@ -8,5 +8,6 @@ public record ReservationRequest(
         @NotNull Long roomId,
         @NotBlank String person,
         @NotNull LocalDateTime start,
-        @NotNull LocalDateTime end) {
+        @NotNull LocalDateTime end,
+        String comment) {
 }
