@@ -12,7 +12,7 @@ class ConflictRuleTest {
     private static final LocalDateTime TEN = NINE.plusHours(1);
     private static final LocalDateTime ELEVEN = NINE.plusHours(2);
 
-    private final Reservation existing = new Reservation(1L, "ann", NINE, TEN);
+    private final Reservation existing = new Reservation(1L, "ann", NINE, TEN, null);
 
     @Test
     void overlappingIntervalConflicts() {
@@ -36,7 +36,7 @@ class ConflictRuleTest {
 
     @Test
     void conflictsChecksAllExistingReservations() {
-        Reservation later = new Reservation(1L, "bob", ELEVEN, ELEVEN.plusHours(1));
+        Reservation later = new Reservation(1L, "bob", ELEVEN, ELEVEN.plusHours(1), null);
         assertThat(ConflictRule.conflicts(ELEVEN.plusMinutes(5), ELEVEN.plusMinutes(30), List.of(existing, later))).isTrue();
         assertThat(ConflictRule.conflicts(TEN.plusMinutes(5), TEN.plusMinutes(30), List.of(existing, later))).isFalse();
     }
