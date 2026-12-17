@@ -9,7 +9,7 @@ public final class ConflictRule {
     }
 
     public static boolean overlaps(LocalDateTime start, LocalDateTime end, Reservation existing) {
-        return start.compareTo(existing.getEnd()) <= 0 && end.isAfter(existing.getStart());
+        return start.isBefore(existing.getEnd()) && end.isAfter(existing.getStart());
     }
 
     public static boolean conflicts(LocalDateTime start, LocalDateTime end, Collection<Reservation> existing) {

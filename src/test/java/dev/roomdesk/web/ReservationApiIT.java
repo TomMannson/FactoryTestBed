@@ -11,6 +11,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.test.context.ActiveProfiles;
 
 @ActiveProfiles("test")
@@ -34,6 +35,21 @@ class ReservationApiIT {
         assertThat(http.postForEntity("/api/reservations", overlapping, String.class).getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
 
         assertThat(http.getForEntity("/api/rooms", String.class).getBody()).contains("Alpha", "Bravo", "Charlie");
+    }
+
+    @Test
+    void allowsBackToBackReservationsInEitherOrder() {
+        assertThat(post("2030-02-04T09:00:00", "2030-02-04T10:00:00")).isEqualTo(HttpStatus.CREATED);
+        assertThat(post("2030-02-04T10:00:00", "2030-02-04T11:00:00")).isEqualTo(HttpStatus.CREATED);
+
+        assertThat(post("2030-02-05T10:00:00", "2030-02-05T11:00:00")).isEqualTo(HttpStatus.CREATED);
+        assertThat(post("2030-02-05T09:00:00", "2030-02-05T10:00:00")).isEqualTo(HttpStatus.CREATED);
+
+        assertThat(post("2030-02-04T09:59:00", "2030-02-04T10:30:00")).isEqualTo(HttpStatus.CONFLICT);
+    }
+
+    private HttpStatusCode post(String start, String end) {
+        return http.postForEntity("/api/reservations", body(start, end), String.class).getStatusCode();
     }
 
     private static Map<String, Object> body(String start, String end) {

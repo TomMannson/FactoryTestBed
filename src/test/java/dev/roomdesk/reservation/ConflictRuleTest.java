@@ -35,6 +35,26 @@ class ConflictRuleTest {
     }
 
     @Test
+    void intervalStartingWhenExistingEndsDoesNotConflict() {
+        assertThat(ConflictRule.overlaps(TEN, ELEVEN, existing)).isFalse();
+    }
+
+    @Test
+    void identicalIntervalConflicts() {
+        assertThat(ConflictRule.overlaps(NINE, TEN, existing)).isTrue();
+    }
+
+    @Test
+    void intervalOverlappingEndByOneMinuteConflicts() {
+        assertThat(ConflictRule.overlaps(TEN.minusMinutes(1), ELEVEN, existing)).isTrue();
+    }
+
+    @Test
+    void intervalOverlappingStartByOneMinuteConflicts() {
+        assertThat(ConflictRule.overlaps(NINE.minusHours(1), NINE.plusMinutes(1), existing)).isTrue();
+    }
+
+    @Test
     void conflictsChecksAllExistingReservations() {
         Reservation later = new Reservation(1L, "bob", ELEVEN, ELEVEN.plusHours(1));
         assertThat(ConflictRule.conflicts(ELEVEN.plusMinutes(5), ELEVEN.plusMinutes(30), List.of(existing, later))).isTrue();
