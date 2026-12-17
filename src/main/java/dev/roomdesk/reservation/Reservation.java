@@ -19,15 +19,18 @@ public class Reservation {
     private LocalDateTime start;
     @Column(name = "end_time")
     private LocalDateTime end;
+    @Column(length = 200)
+    private String comment;
 
     protected Reservation() {
     }
 
-    public Reservation(Long roomId, String person, LocalDateTime start, LocalDateTime end) {
+    public Reservation(Long roomId, String person, LocalDateTime start, LocalDateTime end, String comment) {
         this.roomId = roomId;
         this.person = person;
         this.start = start;
         this.end = end;
+        this.comment = comment;
     }
 
     public Long getId() {
@@ -48,5 +51,9 @@ public class Reservation {
 
     public LocalDateTime getEnd() {
         return end;
+    }
+
+    public String getComment() {
+        return comment;
     }
 }

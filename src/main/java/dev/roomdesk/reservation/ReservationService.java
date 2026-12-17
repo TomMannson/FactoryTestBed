@@ -23,6 +23,7 @@ public class ReservationService {
         if (ConflictRule.conflicts(request.start(), request.end(), reservations.findByRoomId(request.roomId()))) {
             throw new ReservationConflictException("room is already reserved in that time");
         }
-        return reservations.save(new Reservation(request.roomId(), request.person(), request.start(), request.end()));
+        return reservations.save(new Reservation(
+                request.roomId(), request.person(), request.start(), request.end(), request.comment()));
     }
 }
